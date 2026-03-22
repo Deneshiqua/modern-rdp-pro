@@ -1,0 +1,502 @@
+:root {
+  --rdp-primary-color: #007aff;
+  --rdp-primary-hover: #0060cc;
+
+  /* Light Theme variables - default */
+  --rdp-bg: #ffffff;
+  --rdp-text-main: #333333;
+  --rdp-text-muted: #888888;
+  --rdp-border: #e0e0e0;
+  --rdp-hover-bg: #f5f5f5;
+  --rdp-selected-text: #ffffff;
+  --rdp-disabled-text: #cccccc;
+
+  /* Radial clock variables */
+  --rdp-clock-bg: #f0f0f5;
+  --rdp-clock-hand: var(--rdp-primary-color);
+
+  --rdp-radius: 12px;
+  --rdp-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+  --rdp-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+  --rdp-width: 380px;
+  /* Increased for better spacing with week numbers */
+}
+
+/* Dark mode overrides */
+[data-theme="dark"],
+.rdp-dark {
+  --rdp-bg: #1c1c1e;
+  --rdp-text-main: #ffffff;
+  --rdp-text-muted: #a0a0a5;
+  --rdp-border: #38383a;
+  --rdp-hover-bg: #2c2c2e;
+  --rdp-disabled-text: #555555;
+  --rdp-clock-bg: #2c2c2e;
+  --rdp-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+}
+
+.rdp-container {
+  font-family: var(--rdp-font);
+  background: var(--rdp-bg);
+  color: var(--rdp-text-main);
+  border: 1px solid var(--rdp-border);
+  border-radius: var(--rdp-radius);
+  box-shadow: var(--rdp-shadow);
+  overflow: hidden;
+  display: inline-flex;
+  flex-direction: column;
+  user-select: none;
+  width: var(--rdp-width);
+}
+
+/* Shared */
+.rdp-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px;
+  border-bottom: 1px solid var(--rdp-border);
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.rdp-button {
+  background: none;
+  border: none;
+  color: var(--rdp-text-main);
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s;
+}
+
+.rdp-button:hover:not(:disabled) {
+  background: var(--rdp-hover-bg);
+}
+
+.rdp-button:disabled {
+  color: var(--rdp-disabled-text);
+  cursor: not-allowed;
+}
+
+/* DatePicker Grid */
+.rdp-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  padding: 16px;
+}
+
+.rdp-day-header {
+  text-align: center;
+  font-size: 12px;
+  color: var(--rdp-text-muted);
+  font-weight: 600;
+  padding-bottom: 8px;
+}
+
+.rdp-day {
+  width: 40px;
+  /* Adjusted for 360px width */
+  height: 40px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: var(--rdp-text-main);
+  cursor: pointer;
+  font-size: 14px;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rdp-day:hover:not(:disabled) {
+  background: var(--rdp-hover-bg);
+}
+
+.rdp-day[data-selected="true"] {
+  background: var(--rdp-primary-color);
+  color: var(--rdp-selected-text);
+  font-weight: 600;
+}
+
+.rdp-day[data-today="true"]:not([data-selected="true"]) {
+  color: var(--rdp-primary-color);
+  font-weight: bold;
+}
+
+.rdp-day:disabled {
+  color: var(--rdp-disabled-text);
+  cursor: not-allowed;
+}
+
+.rdp-day[data-current-month="false"] {
+  color: var(--rdp-text-muted);
+}
+
+/* Time Picker */
+.rdp-time-container {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.rdp-time-display {
+  font-size: 32px;
+  font-weight: bold;
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rdp-time-segment {
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 8px;
+  transition: background 0.2s;
+}
+
+.rdp-time-segment:hover {
+  background: var(--rdp-hover-bg);
+}
+
+.rdp-time-segment[data-active="true"] {
+  color: var(--rdp-primary-color);
+  background: var(--rdp-hover-bg);
+}
+
+.rdp-ampm-toggle {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--rdp-border);
+  border-radius: 8px;
+  overflow: hidden;
+  font-size: 14px;
+  margin-left: 12px;
+}
+
+.rdp-ampm-btn {
+  background: transparent;
+  border: none;
+  padding: 6px 12px;
+  cursor: pointer;
+  color: var(--rdp-text-main);
+}
+
+.rdp-ampm-btn[data-active="true"] {
+  background: var(--rdp-primary-color);
+  color: var(--rdp-selected-text);
+}
+
+.rdp-clock-circle {
+  width: 260px;
+  /* Slightly larger for 360px container */
+  height: 260px;
+  border-radius: 50%;
+  background: var(--rdp-clock-bg);
+  position: relative;
+  touch-action: none;
+}
+
+.rdp-clock-center {
+  width: 8px;
+  height: 8px;
+  background: var(--rdp-primary-color);
+  border-radius: 50%;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 10;
+}
+
+.rdp-clock-hand {
+  position: absolute;
+  bottom: 50%;
+  left: 50%;
+  width: 2px;
+  transform-origin: bottom center;
+  background: var(--rdp-primary-color);
+  z-index: 5;
+}
+
+.rdp-clock-hand-dot {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--rdp-primary-color);
+  position: absolute;
+  top: -16px;
+  left: -15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--rdp-selected-text);
+  font-size: 14px;
+}
+
+.rdp-clock-number {
+  position: absolute;
+  width: 32px;
+  height: 32px;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-size: 14px;
+  color: var(--rdp-text-main);
+  z-index: 2;
+  transition: color 0.2s;
+}
+
+/* Tabs */
+.rdp-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--rdp-border);
+}
+
+.rdp-tab {
+  flex: 1;
+  padding: 12px;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--rdp-text-muted);
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.rdp-tab[data-active="true"] {
+  color: var(--rdp-primary-color);
+  border-bottom-color: var(--rdp-primary-color);
+}
+
+/* Field Styles */
+.rdp-field-container {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  position: relative;
+  width: 100%;
+}
+
+.rdp-field-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--rdp-text-main);
+}
+
+.rdp-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.rdp-input {
+  width: 100%;
+  padding: 10px 14px;
+  padding-right: 40px;
+  border: 1px solid var(--rdp-border);
+  border-radius: 8px;
+  background: var(--rdp-bg);
+  color: var(--rdp-text-main);
+  font-family: var(--rdp-font);
+  font-size: 14px;
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  outline: none;
+}
+
+.rdp-input:focus {
+  border-color: var(--rdp-primary-color);
+  box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.1);
+}
+
+.rdp-input-disabled {
+  background: var(--rdp-hover-bg);
+  cursor: not-allowed;
+  color: var(--rdp-disabled-text);
+}
+
+.rdp-input-icon {
+  position: absolute;
+  right: 12px;
+  color: var(--rdp-text-muted);
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+}
+
+.rdp-popover {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  margin-top: 8px;
+  z-index: 1000;
+  width: var(--rdp-width);
+  animation: rdp-fade-in 0.2s ease-out;
+}
+
+@keyframes rdp-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Week Numbers */
+.rdp-grid.rdp-show-weeks {
+  grid-template-columns: 40px repeat(7, 1fr);
+  /* Balanced with the new width */
+}
+
+.rdp-week-header {
+  border-right: 1px solid var(--rdp-border);
+  margin-right: 8px;
+  padding-right: 4px;
+}
+
+.rdp-week-number {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  color: var(--rdp-text-muted);
+  border-right: 1px solid var(--rdp-border);
+  margin-right: 8px;
+  font-weight: 500;
+}
+
+/* Footer Preview */
+.rdp-footer {
+  padding: 12px 16px;
+  border-top: 1px solid var(--rdp-border);
+  background: var(--rdp-hover-bg);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.rdp-footer-label {
+  color: var(--rdp-text-muted);
+  font-weight: 500;
+}
+
+.rdp-footer-value {
+  color: var(--rdp-primary-color);
+  font-weight: 600;
+}
+
+/* Action Buttons */
+.rdp-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--rdp-border);
+}
+
+.rdp-action-btn {
+  padding: 6px 16px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.rdp-action-btn-secondary {
+  background: transparent;
+  border: 1px solid var(--rdp-border);
+  color: var(--rdp-text-main);
+}
+
+.rdp-action-btn-secondary:hover {
+  background: var(--rdp-hover-bg);
+}
+
+.rdp-action-btn-primary {
+  background: var(--rdp-primary-color);
+  border: 1px solid var(--rdp-primary-color);
+  color: var(--rdp-selected-text);
+}
+
+.rdp-action-btn-primary:hover {
+  background: var(--rdp-primary-hover);
+}
+
+/* Header Selectors */
+.rdp-header-selectors {
+  display: flex;
+  gap: 4px;
+}
+
+.rdp-header-btn {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-weight: 600;
+  color: var(--rdp-text-main);
+  transition: background 0.2s;
+}
+
+.rdp-header-btn:hover {
+  background: var(--rdp-hover-bg);
+}
+
+/* Month/Year Grids */
+.rdp-month-grid,
+.rdp-year-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 16px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.rdp-month-btn,
+.rdp-year-btn {
+  background: transparent;
+  border: none;
+  padding: 12px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--rdp-text-main);
+  transition: all 0.2s;
+}
+
+.rdp-month-btn:hover,
+.rdp-year-btn:hover {
+  background: var(--rdp-hover-bg);
+}
+
+.rdp-month-btn[data-active="true"],
+.rdp-year-btn[data-active="true"] {
+  background: var(--rdp-primary-color);
+  color: var(--rdp-selected-text);
+  font-weight: 600;
+}
+
+.rdp-body {
+  min-height: 235px;
+}

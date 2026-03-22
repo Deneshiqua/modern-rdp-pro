@@ -1,0 +1,55 @@
+{
+  "name": "modern-rdp-pro",
+  "version": "1.0.2",
+  "description": "Modern, highly customizable, native feeling React/Next.js DateTime Picker",
+  "main": "./dist/index.js",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.js"
+    },
+    "./theme.css": "./dist/index.css"
+  },
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "peerDependencies": {
+    "react": "^18.0.0",
+    "react-dom": "^18.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^25.5.0",
+    "@types/react": "^18.2.45",
+    "@types/react-dom": "^18.2.18",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "tsup": "^8.0.1",
+    "typescript": "^5.3.3"
+  },
+  "keywords": [
+    "react",
+    "datetimepicker",
+    "datepicker",
+    "timepicker",
+    "calendar",
+    "nextjs",
+    "ios-style",
+    "android-style"
+  ],
+  "author": "Deniz",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/deneshiqua/modern-rdp-pro.git"
+  }
+}
