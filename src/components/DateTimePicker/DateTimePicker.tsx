@@ -22,6 +22,17 @@ export interface DateTimePickerProps extends Omit<DatePickerProps, 'onChange' | 
     confirm?: string;
     cancel?: string;
   };
+  customStyles?: {
+    primaryColor?: string;
+    primaryHover?: string;
+    backgroundColor?: string;
+    textColor?: string;
+    textMutedColor?: string;
+    borderColor?: string;
+    hoverBackgroundColor?: string;
+    borderRadius?: string;
+    fontFamily?: string;
+  };
 }
 
 export const DateTimePicker: React.FC<DateTimePickerProps> = ({
@@ -40,6 +51,7 @@ export const DateTimePicker: React.FC<DateTimePickerProps> = ({
   onConfirm,
   onCancel,
   disabledDaysOfWeek,
+  customStyles,
   ...props
 }) => {
   const { value, handleDateSelect, handleTimeSelect } = useDateTime({ mode, initialValue, onChange });
@@ -47,27 +59,52 @@ export const DateTimePicker: React.FC<DateTimePickerProps> = ({
 
   const selectedSingleDate = Array.isArray(value) ? value[0] : value;
 
-  const defaultLabels = locale.startsWith('tr') 
-    ? { date: 'Tarih', time: 'Saat', selected: 'Seçilen:' } 
+  const defaultLabels = locale.startsWith('tr')
+    ? { date: 'Tarih', time: 'Saat', selected: 'Seçilen:' }
     : { date: 'Date', time: 'Time', selected: 'Selected:' };
-  
+
   const mergedLabels = { ...defaultLabels, ...labels };
 
+  const inlineStyles: React.CSSProperties = {};
+  if (customStyles) {
+    const styleMap: Record<string, keyof NonNullable<DateTimePickerProps['customStyles']>> = {
+      '--rdp-primary-color': 'primaryColor',
+      '--rdp-primary-hover': 'primaryHover',
+      '--rdp-bg': 'backgroundColor',
+      '--rdp-text-main': 'textColor',
+      '--rdp-text-muted': 'textMutedColor',
+      '--rdp-border': 'borderColor',
+      '--rdp-hover-bg': 'hoverBackgroundColor',
+      '--rdp-radius': 'borderRadius',
+      '--rdp-font': 'fontFamily',
+    };
+
+    Object.entries(styleMap).forEach(([varName, styleKey]) => {
+      const value = customStyles[styleKey];
+      if (value) {
+        (inlineStyles as any)[varName] = value;
+      }
+    });
+  }
+
   return (
-    <div className={`rdp-container ${theme === 'dark' ? 'rdp-dark' : ''} ${className}`}>
+    <div
+      className={`rdp-container ${theme === 'dark' ? 'rdp-dark' : ''} ${className}`}
+      style={inlineStyles}
+    >
       {mode === 'datetime' && (
         <div className="rdp-tabs">
-          <button 
+          <button
             type="button"
-            className="rdp-tab" 
+            className="rdp-tab"
             data-active={activeTab === 'date'}
             onClick={() => setActiveTab('date')}
           >
             {mergedLabels.date}
           </button>
-          <button 
+          <button
             type="button"
-            className="rdp-tab" 
+            className="rdp-tab"
             data-active={activeTab === 'time'}
             onClick={() => setActiveTab('time')}
           >
@@ -100,33 +137,33 @@ export const DateTimePicker: React.FC<DateTimePickerProps> = ({
         />
       )}
 
-      {showSelectionPreview && selectedSingleDate && (
-        <div className="rdp-footer">
-          <span className="rdp-footer-label">{mergedLabels.selected}</span>
-          <span className="rdp-footer-value">
-            {mode === 'time' 
-              ? selectedSingleDate.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })
-              : selectedSingleDate.toLocaleString(locale)}
-          </span>
-        </div>
-      )}
-
-      {showActionButtons && (
+      {(showSelectionPreview || showActionButtons) && (
         <div className="rdp-actions">
-          <button 
-            type="button" 
-            className="rdp-action-btn rdp-action-btn-secondary"
-            onClick={onCancel}
-          >
-            {mergedLabels.cancel || (locale.startsWith('tr') ? 'İptal' : 'Cancel')}
-          </button>
-          <button 
-            type="button" 
-            className="rdp-action-btn rdp-action-btn-primary"
-            onClick={onConfirm}
-          >
-            {mergedLabels.confirm || (locale.startsWith('tr') ? 'Tamam' : 'OK')}
-          </button>
+          {showSelectionPreview && selectedSingleDate && (
+            <span className="rdp-footer-value" style={{ marginRight: 'auto', fontSize: '12px', opacity: 0.8 }}>
+              {mode === 'time'
+                ? selectedSingleDate.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })
+                : selectedSingleDate.toLocaleString(locale)}
+            </span>
+          )}
+          {showActionButtons && (
+            <>
+              <button
+                type="button"
+                className="rdp-action-btn rdp-action-btn-secondary"
+                onClick={onCancel}
+              >
+                {mergedLabels.cancel || (locale.startsWith('tr') ? 'İptal' : 'Cancel')}
+              </button>
+              <button
+                type="button"
+                className="rdp-action-btn rdp-action-btn-primary"
+                onClick={onConfirm}
+              >
+                {mergedLabels.confirm || (locale.startsWith('tr') ? 'Tamam' : 'OK')}
+              </button>
+            </>
+          )}
         </div>
       )}
     </div>

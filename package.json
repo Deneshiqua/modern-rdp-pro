@@ -1,6 +1,6 @@
 {
   "name": "modern-rdp-pro",
-  "version": "1.0.2",
+  "version": "1.2.0",
   "description": "Modern, highly customizable, native feeling React/Next.js DateTime Picker",
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",

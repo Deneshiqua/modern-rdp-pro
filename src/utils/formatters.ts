@@ -71,7 +71,7 @@ export const formatTime = (
   showSeconds: boolean = false
 ): string => {
   return formatDate(date, locale, {
-    hour: 'numeric',
+    hour: '2-digit',
     minute: '2-digit',
     second: showSeconds ? '2-digit' : undefined,
     hour12: !is24Hour

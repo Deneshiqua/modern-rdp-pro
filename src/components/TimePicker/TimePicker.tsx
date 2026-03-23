@@ -49,12 +49,32 @@ export const TimePicker: React.FC<TimePickerProps> = ({
   }, []);
 
   const handlePointerInteraction = useCallback((clientX: number, clientY: number) => {
+    if (!circleRef.current) return;
+    const rect = circleRef.current.getBoundingClientRect();
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+    const dx = clientX - centerX;
+    const dy = clientY - centerY; // React standard Y grows down
+    const dist = Math.sqrt(dx * dx + dy * dy);
+    
+    // We use the same dy/dx logic as calculateAngle but inline or adjusted
     const angle = calculateAngle(clientX, clientY);
+
     if (mode === 'hours') {
       let selectedHour = Math.round(angle / 30);
       if (selectedHour === 0) selectedHour = 12;
       
-      // Basic inner mapping logic for 24h mode can be added here if click is near center
+      if (is24Hour) {
+        // threshold 75px for 220px/110px radius clock
+        if (dist < 75) {
+          // Inner ring: 13-00
+          if (selectedHour === 12) selectedHour = 0;
+          else selectedHour += 12;
+        } else {
+          // Outer ring: 1-12
+          // selectedHour remains 1-12
+        }
+      }
       
       setHours(selectedHour);
     } else {
@@ -62,7 +82,7 @@ export const TimePicker: React.FC<TimePickerProps> = ({
       if (selectedMin === 60) selectedMin = 0;
       setMinutes(selectedMin);
     }
-  }, [mode, calculateAngle, setHours, setMinutes]);
+  }, [mode, calculateAngle, setHours, setMinutes, is24Hour]);
 
   const handleMouseDown = (e: ReactMouseEvent) => {
     handlePointerInteraction(e.clientX, e.clientY);
@@ -97,45 +117,77 @@ export const TimePicker: React.FC<TimePickerProps> = ({
 
   // Generate numbers payload to render
   const renderNumbers = () => {
-     const nums = [];
-     const steps = mode === 'hours' ? 12 : 12; // Rendering 12 labels always
-     const multiplier = mode === 'hours' ? 1 : 5;
-     
-     for (let i = 1; i <= steps; i++) {
-        let displayNum = i * multiplier;
-        if (mode === 'hours' && is24Hour) {
-          // simplified layout, true Android draws 2 rings
-          displayNum = i; 
-        } else if (mode === 'minutes' && displayNum === 60) {
-          displayNum = 0;
+      const nums = [];
+      
+      if (mode === 'hours' && is24Hour) {
+        // Outer ring: 1-12 (Radius 90)
+        for (let i = 1; i <= 12; i++) {
+           const angle = i * 30;
+           const rad = (angle - 90) * (Math.PI / 180);
+           const radius = 90;
+           const x = Math.cos(rad) * radius;
+           const y = Math.sin(rad) * radius;
+           nums.push(
+             <div key={`outer-${i}`} className="rdp-clock-number" style={{ transform: `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))` }}>
+               {i.toString().padStart(2, '0')}
+             </div>
+           );
         }
+        // Inner ring: 13-00 (Radius 60)
+        for (let i = 13; i <= 24; i++) {
+           const displayHour = i === 24 ? 0 : i;
+           const angle = (i - 12) * 30;
+           const rad = (angle - 90) * (Math.PI / 180);
+           const radius = 60;
+           const x = Math.cos(rad) * radius;
+           const y = Math.sin(rad) * radius;
+           nums.push(
+             <div 
+               key={`inner-${i}`} 
+               className="rdp-clock-number" 
+               style={{ 
+                 transform: `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))`,
+                 fontSize: '11px',
+                 opacity: 0.8
+               }}
+             >
+               {displayHour.toString().padStart(2, '0')}
+             </div>
+           );
+        }
+      } else {
+        // Default 12 steps (hours or minutes)
+        const steps = 12; 
+        const multiplier = mode === 'hours' ? 1 : 5;
+        for (let i = 1; i <= steps; i++) {
+           let displayNum = i * multiplier;
+           if (mode === 'minutes' && displayNum === 60) displayNum = 0;
 
-        const angle = i * 30;
-        const rad = (angle - 90) * (Math.PI / 180);
-        const radius = 90; // placement radius
-
-        const x = Math.cos(rad) * radius;
-        const y = Math.sin(rad) * radius;
-
-        nums.push(
-          <div 
-            key={i} 
-            className="rdp-clock-number"
-            style={{ transform: `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))` }}
-          >
-            {displayNum.toString().padStart(2, '0')}
-          </div>
-        );
-     }
-     return nums;
+           const angle = i * 30;
+           const rad = (angle - 90) * (Math.PI / 180);
+           const radius = 90;
+           const x = Math.cos(rad) * radius;
+           const y = Math.sin(rad) * radius;
+           nums.push(
+             <div key={i} className="rdp-clock-number" style={{ transform: `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))` }}>
+               {displayNum.toString().padStart(2, '0')}
+             </div>
+           );
+        }
+      }
+      return nums;
   };
 
-  // Compute hand rotation angle
+  // Compute hand rotation angle and height
   let handAngle = 0;
+  let handHeight = 90;
   if (mode === 'hours') {
-     handAngle = (hours % 12) * 30; // 360 / 12 = 30
+     handAngle = (hours % 12) * 30;
+     if (is24Hour && (hours === 0 || hours > 12)) {
+        handHeight = 60;
+     }
   } else {
-     handAngle = minutes * 6; // 360 / 60 = 6
+     handAngle = minutes * 6;
   }
 
   return (
@@ -188,12 +240,12 @@ export const TimePicker: React.FC<TimePickerProps> = ({
         <div 
           className="rdp-clock-hand" 
           style={{ 
-             height: '90px', 
+             height: `${handHeight}px`, 
              transform: `rotate(${handAngle}deg)` 
           }}
         >
           <div className="rdp-clock-hand-dot">
-             {mode === 'hours' ? hours : minutes}
+             {mode === 'hours' ? hours.toString().padStart(2, '0') : minutes.toString().padStart(2, '0')}
           </div>
         </div>
         

@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import { DateTimePicker, DateTimePickerProps } from './DateTimePicker';
 import { formatDate, formatTime, toISOStringLocal } from '../../utils/formatters';
 import '../../styles/theme.css';
@@ -32,7 +33,9 @@ export const DateTimeField: React.FC<DateTimeFieldProps> = ({
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [internalValue, setInternalValue] = useState<Date | [Date, Date] | null>(controlledValue || initialValue || null);
+  const [popoverPos, setPopoverPos] = useState({ top: 0, left: 0 });
   const containerRef = useRef<HTMLDivElement>(null);
+  const popoverRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (controlledValue !== undefined) {
@@ -41,22 +44,50 @@ export const DateTimeField: React.FC<DateTimeFieldProps> = ({
   }, [controlledValue]);
 
   const toggleOpen = () => {
-    if (!disabled) setIsOpen(!isOpen);
+    if (!disabled) {
+      if (!isOpen && containerRef.current) {
+        const rect = containerRef.current.getBoundingClientRect();
+        // Calculate position: below the input field
+        // We add window.scrollY because the portal is at the document root
+        setPopoverPos({
+          top: rect.bottom + window.scrollY + 8,
+          left: rect.left + window.scrollX
+        });
+      }
+      setIsOpen(!isOpen);
+    }
   };
 
   const handleOutsideClick = useCallback((e: MouseEvent) => {
     if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
-      setIsOpen(false);
+        // If clicking outside both the container and the portal
+        if (popoverRef.current && !popoverRef.current.contains(e.target as Node)) {
+            setIsOpen(false);
+        }
     }
   }, []);
 
   useEffect(() => {
     if (isOpen) {
       document.addEventListener('mousedown', handleOutsideClick);
-    } else {
-      document.removeEventListener('mousedown', handleOutsideClick);
+      // Update position on scroll/resize while open
+      const updatePos = () => {
+        if (containerRef.current) {
+          const rect = containerRef.current.getBoundingClientRect();
+          setPopoverPos({
+            top: rect.bottom + window.scrollY + 8,
+            left: rect.left + window.scrollX
+          });
+        }
+      };
+      window.addEventListener('scroll', updatePos, true);
+      window.addEventListener('resize', updatePos);
+      return () => {
+        document.removeEventListener('mousedown', handleOutsideClick);
+        window.removeEventListener('scroll', updatePos, true);
+        window.removeEventListener('resize', updatePos);
+      };
     }
-    return () => document.removeEventListener('mousedown', handleOutsideClick);
   }, [isOpen, handleOutsideClick]);
 
   const handleChange = (val: Date | [Date, Date] | null) => {
@@ -94,6 +125,32 @@ export const DateTimeField: React.FC<DateTimeFieldProps> = ({
     return `${formatDate(internalValue, locale)} ${formatTime(internalValue, locale, props.is24Hour)}`;
   };
 
+  const portalContent = isOpen && (
+    <div 
+      ref={popoverRef}
+      className="rdp-popover" 
+      style={{ 
+        position: 'absolute', 
+        top: popoverPos.top, 
+        left: popoverPos.left,
+        zIndex: 99999 // Ensure it's above everything
+      }}
+    >
+      <DateTimePicker
+        {...props}
+        mode={mode}
+        locale={locale}
+        theme={theme}
+        value={internalValue}
+        initialValue={internalValue}
+        onChange={handleChange}
+        onConfirm={handleConfirm}
+        onCancel={handleCancel}
+        showActionButtons={props.showActionButtons ?? (closeOnSelect === false)}
+      />
+    </div>
+  );
+
   return (
     <div className={`rdp-field-container ${theme === 'dark' ? 'rdp-dark' : ''}`} ref={containerRef}>
       {label && <label htmlFor={id} className="rdp-field-label">{label}</label>}
@@ -118,22 +175,7 @@ export const DateTimeField: React.FC<DateTimeFieldProps> = ({
         </div>
       </div>
 
-      {isOpen && (
-        <div className="rdp-popover">
-          <DateTimePicker
-            {...props}
-            mode={mode}
-            locale={locale}
-            theme={theme}
-            value={internalValue}
-            initialValue={internalValue}
-            onChange={handleChange}
-            onConfirm={handleConfirm}
-            onCancel={handleCancel}
-            showActionButtons={props.showActionButtons ?? (closeOnSelect === false)}
-          />
-        </div>
-      )}
+      {isOpen && typeof document !== 'undefined' && createPortal(portalContent, document.body)}
 
       {/* Hidden input for real form submission if date object is needed as string */}
       {name && (

@@ -1,4 +1,4 @@
-# React DateTimePicker Pro 🚀
+# Modern React DateTimePicker Pro 🚀
 
 A modern, production-ready, and highly customizable DateTime Picker component library for React and Next.js projects. It natively mimics iOS and Android datetime picker UX with zero external date-library dependencies.
 
@@ -100,7 +100,37 @@ Supports all `DateTimePicker` props plus:
 - `theme` (`'light' | 'dark'`): Built-in theme switch.
 - `initialValue` (Date): The start date/time.
 - `showWeekNumbers` (boolean): Toggles the `#` week numbers column.
-- `disabledDaysOfWeek` (number[]): Array of days `0-6`.
+- `disabledDaysOfWeek` (number[]): Array of days to disable (0=Sun, 6=Sat).
+- `customStyles` (object): Custom color/style overrides.
+
+### Custom Styling Example
+
+You can easily customize the appearance using the `customStyles` prop:
+
+```jsx
+<DateTimePicker
+  mode="datetime"
+  customStyles={{
+    primaryColor: '#6200ee',
+    primaryHover: '#3700b3',
+    backgroundColor: '#f5f5f5',
+    textColor: '#1a1a1a',
+    borderRadius: '8px',
+    fontFamily: '"Segoe UI", Tahoma, Geneva, Verdana, sans-serif'
+  }}
+/>
+```
+
+Available `customStyles` properties:
+- `primaryColor`: Main interaction color
+- `primaryHover`: Hover state for primary buttons/elements
+- `backgroundColor`: Main background of the popover
+- `textColor`: Primary text color
+- `textMutedColor`: Secondary/muted text color
+- `borderColor`: Border and separator color
+- `hoverBackgroundColor`: Background for hovered items
+- `borderRadius`: Corner radius for the container and elements
+- `fontFamily`: Custom font family
 - `showAMPM` (boolean): Force AM/PM visibility for 12h mode.
 - `autoTabSwitch` (boolean): Switches to time after date selection.
 - `closeOnSelect` (boolean): Closes popover immediately on selection (defaults to `false` if action buttons are present).

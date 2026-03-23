@@ -37,6 +37,7 @@
 
 .rdp-container {
   font-family: var(--rdp-font);
+  background-color: var(--rdp-bg);
   background: var(--rdp-bg);
   color: var(--rdp-text-main);
   border: 1px solid var(--rdp-border);
@@ -47,6 +48,7 @@
   flex-direction: column;
   user-select: none;
   width: var(--rdp-width);
+  opacity: 1 !important;
 }
 
 /* Shared */
@@ -140,7 +142,7 @@
 
 /* Time Picker */
 .rdp-time-container {
-  padding: 24px;
+  padding: 16px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -149,7 +151,7 @@
 .rdp-time-display {
   font-size: 32px;
   font-weight: bold;
-  margin-bottom: 24px;
+  margin-bottom: 16px;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -195,9 +197,9 @@
 }
 
 .rdp-clock-circle {
-  width: 260px;
-  /* Slightly larger for 360px container */
-  height: 260px;
+  width: 220px;
+  /* Slightly smaller for better balance */
+  height: 220px;
   border-radius: 50%;
   background: var(--rdp-clock-bg);
   position: relative;
@@ -338,11 +340,7 @@
 }
 
 .rdp-popover {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  margin-top: 8px;
-  z-index: 1000;
+  z-index: 99999;
   width: var(--rdp-width);
   animation: rdp-fade-in 0.2s ease-out;
 }
@@ -406,10 +404,12 @@
 /* Action Buttons */
 .rdp-actions {
   display: flex;
-  justify-content: flex-end;
+  align-items: center;
+  justify-content: flex-start;
   gap: 8px;
-  padding: 12px 16px;
+  padding: 10px 16px;
   border-top: 1px solid var(--rdp-border);
+  background: var(--rdp-hover-bg);
 }
 
 .rdp-action-btn {
@@ -498,5 +498,5 @@
 }
 
 .rdp-body {
-  min-height: 235px;
+  min-height: 312px;
 }
