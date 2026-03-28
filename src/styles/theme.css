@@ -500,3 +500,41 @@
 .rdp-body {
   min-height: 312px;
 }
+
+/* Floating Label */
+.rdp-input-wrapper--floating {
+  position: relative;
+}
+
+.rdp-input--floating {
+  padding-top: 18px;
+  padding-bottom: 6px;
+}
+
+.rdp-floating-label {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 14px;
+  color: var(--rdp-text-muted);
+  pointer-events: none;
+  transition: all 0.18s ease;
+  background: transparent;
+  padding: 0 2px;
+  line-height: 1;
+}
+
+.rdp-floating-label--active {
+  top: 0;
+  transform: translateY(-50%);
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--rdp-bg);
+  padding: 0 4px;
+  color: var(--rdp-text-muted);
+}
+
+.rdp-floating-label--focused {
+  color: var(--rdp-primary-color);
+}

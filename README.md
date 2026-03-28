@@ -2,6 +2,10 @@
 
 A modern, production-ready, and highly customizable DateTime Picker component library for React and Next.js projects. It natively mimics iOS and Android datetime picker UX with zero external date-library dependencies.
 
+## 🎮 [Live Demo &rarr;](https://yourusername.github.io/datetimepicker/)
+
+> **Note**: GitHub Pages deploy için [GITHUB_PAGES.md](./GITHUB_PAGES.md) dosyasına bakın.
+
 ## 🧱 Features
 
 - **Native Feel**: Calendar interface for date selection and a smooth Android-style radial clock for time selection.

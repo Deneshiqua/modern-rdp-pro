@@ -27,7 +27,7 @@ export const useCalendar = ({
   maxDate,
   disabledDates,
   disabledDaysOfWeek,
-  weekStartsOn = 0,
+  weekStartsOn = 1,
   onDateChange
 }: UseCalendarProps) => {
   const [currentMonth, setCurrentMonth] = useState<Date>(
