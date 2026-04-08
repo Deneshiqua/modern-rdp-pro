@@ -140,6 +140,45 @@
   color: var(--rdp-text-muted);
 }
 
+/* Date Range Selection Styles */
+.rdp-day[data-in-range="true"] {
+  background: rgba(0, 122, 255, 0.1);
+  color: var(--rdp-primary-color);
+  border-radius: 0;
+}
+
+.rdp-day[data-range-start="true"],
+.rdp-day[data-range-end="true"] {
+  background: var(--rdp-primary-color);
+  color: var(--rdp-selected-text);
+  font-weight: 600;
+}
+
+.rdp-day[data-range-start="true"] {
+  border-radius: 50% 0 0 50%;
+}
+
+.rdp-day[data-range-end="true"] {
+  border-radius: 0 50% 50% 0;
+}
+
+.rdp-day[data-range-start="true"][data-range-end="true"] {
+  border-radius: 50%;
+}
+
+.rdp-day[data-in-range="true"]:hover:not(:disabled) {
+  background: rgba(0, 122, 255, 0.2);
+}
+
+.rdp-dark .rdp-day[data-in-range="true"] {
+  background: rgba(0, 122, 255, 0.2);
+}
+
+.rdp-dark .rdp-day[data-in-range="true"]:hover:not(:disabled) {
+  background: rgba(0, 122, 255, 0.3);
+}
+
+
 /* Time Picker */
 .rdp-time-container {
   padding: 16px;
@@ -342,7 +381,6 @@
 .rdp-popover {
   z-index: 99999;
   width: var(--rdp-width);
-  animation: rdp-fade-in 0.2s ease-out;
 }
 
 @keyframes rdp-fade-in {

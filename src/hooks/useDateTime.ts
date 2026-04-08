@@ -17,10 +17,19 @@ export const useDateTime = ({
   const [value, setValue] = useState<Date | [Date, Date] | null>(initialValue);
 
   const handleDateSelect = useCallback(
-    (newDate: Date) => {
+    (newDate: Date | Date[]) => {
+      // If array is passed directly (from Calendar with range), use it
+      if (Array.isArray(newDate)) {
+        if (newDate.length === 2) {
+          setValue([newDate[0], newDate[1]]);
+          onChange?.([newDate[0], newDate[1]]);
+        }
+        return;
+      }
+
       if (mode === 'date' || mode === 'datetime' || mode === 'time') {
         let finalDate = newDate;
-        
+
         // Preserve time if mode is datetime
         if (mode === 'datetime' && !Array.isArray(value) && value) {
           finalDate.setHours(value.getHours(), value.getMinutes(), value.getSeconds());
@@ -28,17 +37,6 @@ export const useDateTime = ({
 
         setValue(finalDate);
         onChange?.(finalDate);
-      } else if (mode === 'range') {
-        if (!value || !Array.isArray(value) || value.length === 2) {
-          // Restart range selection
-          setValue([newDate, newDate]);
-        } else if (Array.isArray(value) && value.length === 1) {
-          // Complete range selection
-          const start = value[0] < newDate ? value[0] : newDate;
-          const end = value[0] < newDate ? newDate : value[0];
-          setValue([start, end]);
-          onChange?.([start, end]);
-        }
       }
     },
     [mode, value, onChange]
@@ -49,11 +47,11 @@ export const useDateTime = ({
       if (mode === 'time' || mode === 'datetime') {
         let finalDate;
         if (mode === 'datetime' && !Array.isArray(value) && value) {
-           finalDate = new Date(value);
+          finalDate = new Date(value);
         } else {
-           finalDate = new Date(); // fallback if no date selected yet
+          finalDate = new Date(); // fallback if no date selected yet
         }
-        
+
         finalDate.setHours(newTime.getHours(), newTime.getMinutes(), newTime.getSeconds());
         setValue(finalDate);
         onChange?.(finalDate);

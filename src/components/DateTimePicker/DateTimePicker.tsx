@@ -113,13 +113,13 @@ export const DateTimePicker: React.FC<DateTimePickerProps> = ({
         </div>
       )}
 
-      {(mode === 'date' || (mode === 'datetime' && activeTab === 'date')) && (
+      {(mode === 'date' || mode === 'range' || (mode === 'datetime' && activeTab === 'date')) && (
         <DatePicker
           {...props}
           locale={locale}
           showWeekNumbers={showWeekNumbers}
           disabledDaysOfWeek={disabledDaysOfWeek}
-          selectedDate={selectedSingleDate}
+          selectedDate={mode === 'range' ? value : selectedSingleDate}
           onDateChange={(d) => {
             handleDateSelect(d);
             if (mode === 'datetime' && autoTabSwitch) setActiveTab('time');

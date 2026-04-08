@@ -4,12 +4,13 @@ import { getMonthName, getWeekdaysInfo, getMonthsInfo } from '../../utils/format
 import { getWeekNumber } from '../../utils/dateHelpers';
 import '../../styles/theme.css';
 
-export interface DatePickerProps extends UseCalendarProps {
+export interface DatePickerProps extends Omit<UseCalendarProps, 'selectedDate'> {
   className?: string;
   locale?: string;
   theme?: 'light' | 'dark';
   showWeekNumbers?: boolean;
   renderDay?: (date: Date, isSelected: boolean) => React.ReactNode;
+  selectedDate?: Date | Date[] | null;
 }
 
 export const DatePicker: React.FC<DatePickerProps> = ({
@@ -46,39 +47,39 @@ export const DatePicker: React.FC<DatePickerProps> = ({
   return (
     <div className={`rdp-container ${theme === 'dark' ? 'rdp-dark' : ''} ${className}`}>
       <div className="rdp-header">
-        <button 
-          className="rdp-button" 
+        <button
+          className="rdp-button"
           onClick={goToPreviousMonth}
           aria-label="Previous"
           type="button"
         >
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6" /></svg>
         </button>
-        
+
         <div className="rdp-header-selectors">
-          <button 
+          <button
             type="button"
-            className="rdp-header-btn" 
+            className="rdp-header-btn"
             onClick={() => setView(view === 'months' ? 'days' : 'months')}
           >
             {getMonthName(currentMonth, locale, 'long')}
           </button>
-          <button 
+          <button
             type="button"
-            className="rdp-header-btn" 
+            className="rdp-header-btn"
             onClick={() => setView(view === 'years' ? 'days' : 'years')}
           >
             {currentMonth.getFullYear()}
           </button>
         </div>
 
-        <button 
-          className="rdp-button" 
+        <button
+          className="rdp-button"
           onClick={goToNextMonth}
           aria-label="Next"
           type="button"
         >
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6" /></svg>
         </button>
       </div>
 
@@ -111,6 +112,9 @@ export const DatePicker: React.FC<DatePickerProps> = ({
                     data-selected={dayData.isSelected}
                     data-today={dayData.isToday}
                     data-current-month={dayData.isCurrentMonth}
+                    data-in-range={dayData.isInRange || false}
+                    data-range-start={dayData.isRangeStart || false}
+                    data-range-end={dayData.isRangeEnd || false}
                     onClick={() => selectDate(dayData.date)}
                     type="button"
                     aria-label={dayData.date.toDateString()}

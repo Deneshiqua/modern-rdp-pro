@@ -1,13 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  useFloating, 
-  autoUpdate, 
-  offset, 
-  flip, 
-  shift, 
-  useInteractions, 
-  useClick, 
-  useDismiss, 
+import {
+  useFloating,
+  autoUpdate,
+  offset,
+  flip,
+  shift,
+  useInteractions,
+  useClick,
+  useDismiss,
   useRole,
   FloatingPortal
 } from '@floating-ui/react';
@@ -55,7 +55,8 @@ export const DateTimeField: React.FC<DateTimeFieldProps> = ({
     onOpenChange: setIsOpen,
     middleware: [offset(8), flip(), shift()],
     whileElementsMounted: autoUpdate,
-    placement: 'bottom-start'
+    placement: 'bottom-start',
+    strategy: 'fixed',
   });
 
   const click = useClick(context, { enabled: !disabled });
@@ -77,10 +78,10 @@ export const DateTimeField: React.FC<DateTimeFieldProps> = ({
   const handleChange = (val: Date | [Date, Date] | null) => {
     setInternalValue(val);
     onChange?.(val);
-    
+
     if (closeOnSelect !== false && !Array.isArray(val)) {
-        if (mode === 'date') setIsOpen(false);
-        if (mode === 'time') setIsOpen(false);
+      if (mode === 'date') setIsOpen(false);
+      if (mode === 'time') setIsOpen(false);
     }
   };
 
@@ -99,18 +100,18 @@ export const DateTimeField: React.FC<DateTimeFieldProps> = ({
     }
 
     if (props.format) return props.format(internalValue);
-    
+
     if (mode === 'date') return formatDate(internalValue, locale);
     if (mode === 'time') return formatTime(internalValue, locale, props.is24Hour);
-    
+
     return `${formatDate(internalValue, locale)} ${formatTime(internalValue, locale, props.is24Hour)}`;
   };
 
   const portalContent = (
-    <div 
+    <div
       ref={useFloatingUI ? refs.setFloating : undefined}
-      className="rdp-popover" 
-      style={{ 
+      className="rdp-popover"
+      style={{
         ...(useFloatingUI ? floatingStyles : {
           position: 'fixed',
           top: '50%',
@@ -118,7 +119,9 @@ export const DateTimeField: React.FC<DateTimeFieldProps> = ({
           transform: 'translate(-50%, -50%)',
         }),
         zIndex: 99999,
+        opacity: (useFloatingUI && !isPositioned) ? 0 : 1,
         visibility: (useFloatingUI && !isPositioned) ? 'hidden' : 'visible',
+        transition: 'opacity 0.15s ease-out',
       }}
       {...(useFloatingUI ? getFloatingProps() : {})}
     >
@@ -143,8 +146,8 @@ export const DateTimeField: React.FC<DateTimeFieldProps> = ({
   return (
     <div className={`rdp-field-container ${theme === 'dark' ? 'rdp-dark' : ''}`}>
       {label && !floatingLabel && <label htmlFor={id} className="rdp-field-label">{label}</label>}
-      
-      <div 
+
+      <div
         className={`rdp-input-wrapper ${floatingLabel ? 'rdp-input-wrapper--floating' : ''}`}
         ref={useFloatingUI ? refs.setReference : undefined}
         {...(useFloatingUI ? getReferenceProps() : {
@@ -172,7 +175,7 @@ export const DateTimeField: React.FC<DateTimeFieldProps> = ({
         )}
         <div className="rdp-input-icon">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/>
+            <rect width="18" height="18" x="3" y="4" rx="2" ry="2" /><line x1="16" x2="16" y1="2" y2="6" /><line x1="8" x2="8" y1="2" y2="6" /><line x1="3" x2="21" y1="10" y2="10" />
           </svg>
         </div>
       </div>
@@ -186,11 +189,11 @@ export const DateTimeField: React.FC<DateTimeFieldProps> = ({
       )}
 
       {name && (
-          <input 
-            type="hidden" 
-            name={name} 
-            value={internalValue ? (Array.isArray(internalValue) ? JSON.stringify(internalValue.map(v => toISOStringLocal(v))) : toISOStringLocal(internalValue)) : ''} 
-          />
+        <input
+          type="hidden"
+          name={name}
+          value={internalValue ? (Array.isArray(internalValue) ? JSON.stringify(internalValue.map(v => toISOStringLocal(v))) : toISOStringLocal(internalValue)) : ''}
+        />
       )}
     </div>
   );

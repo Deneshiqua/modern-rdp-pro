@@ -7,17 +7,20 @@ export interface CalendarDay {
   isDisabled: boolean;
   isToday: boolean;
   isSelected: boolean;
+  isInRange?: boolean;
+  isRangeStart?: boolean;
+  isRangeEnd?: boolean;
 }
 
 export interface UseCalendarProps {
   initialDate?: Date;
-  selectedDate?: Date | null;
+  selectedDate?: Date | Date[] | null;
   minDate?: Date;
   maxDate?: Date;
   disabledDates?: Date[];
   disabledDaysOfWeek?: number[]; // [0, 6] for weekends
   weekStartsOn?: 0 | 1; // 0 = Sunday, 1 = Monday
-  onDateChange?: (date: Date) => void;
+  onDateChange?: (date: Date | Date[]) => void;
 }
 
 export const useCalendar = ({
@@ -30,8 +33,11 @@ export const useCalendar = ({
   weekStartsOn = 1,
   onDateChange
 }: UseCalendarProps) => {
+  // Extract first date from range or use single date
+  const referenceDate = Array.isArray(selectedDate) ? selectedDate[0] : selectedDate;
+
   const [currentMonth, setCurrentMonth] = useState<Date>(
-    new Date(selectedDate?.getFullYear() || initialDate.getFullYear(), selectedDate?.getMonth() || initialDate.getMonth(), 1)
+    new Date(referenceDate?.getFullYear() || initialDate.getFullYear(), referenceDate?.getMonth() || initialDate.getMonth(), 1)
   );
 
   const [view, setView] = useState<'days' | 'months' | 'years'>('days');
@@ -46,12 +52,38 @@ export const useCalendar = ({
   const selectDate = useCallback(
     (date: Date) => {
       if (isDateDisabled(date, minDate, maxDate, disabledDates, disabledDaysOfWeek)) return;
-      onDateChange?.(date);
+
+      // Range selection logic
+      if (Array.isArray(selectedDate) && selectedDate.length > 0) {
+        const [startDate, endDate] = selectedDate;
+
+        // If we have a complete range (both dates are set and different), start new range
+        if (endDate && startDate.getTime() !== endDate.getTime()) {
+          onDateChange?.([date, date]);
+        } else {
+          // Complete the range
+          const start = startDate < date ? startDate : date;
+          const end = startDate < date ? date : startDate;
+          onDateChange?.([start, end]);
+        }
+      } else {
+        // Single date selection
+        onDateChange?.(date);
+      }
     },
-    [minDate, maxDate, disabledDates, disabledDaysOfWeek, onDateChange]
+    [minDate, maxDate, disabledDates, disabledDaysOfWeek, onDateChange, selectedDate]
   );
-  
+
   const today = new Date();
+
+  // Helper to check if a date is in range
+  const isInDateRange = useCallback((date: Date, rangeStart?: Date, rangeEnd?: Date): boolean => {
+    if (!rangeStart || !rangeEnd) return false;
+    const dateTime = date.getTime();
+    const startTime = rangeStart.getTime();
+    const endTime = rangeEnd.getTime();
+    return dateTime >= startTime && dateTime <= endTime;
+  }, []);
 
   // Generate a flat array of days representing a monthly calendar view including bleed from previous/next months usually 42 cells grid (6 rows)
   const calendarGrid = useMemo(() => {
@@ -64,27 +96,43 @@ export const useCalendar = ({
     const prevMonthDays = getDaysInMonth(year, month - 1);
     const grid: CalendarDay[] = [];
 
+    // Range support
+    const isRangeMode = Array.isArray(selectedDate) && selectedDate.length === 2;
+    const rangeStart = isRangeMode ? selectedDate[0] : null;
+    const rangeEnd = isRangeMode ? selectedDate[1] : null;
+    const singleDate = !Array.isArray(selectedDate) ? selectedDate : null;
+
     // Previous month filler days
     for (let i = startOffset - 1; i >= 0; i--) {
       const date = new Date(year, month - 1, prevMonthDays - i);
+      const isSelected = singleDate ? isSameDay(date, singleDate) : false;
+      const inRange = rangeStart && rangeEnd ? isInDateRange(date, rangeStart, rangeEnd) : false;
       grid.push({
         date,
         isCurrentMonth: false,
         isDisabled: isDateDisabled(date, minDate, maxDate, disabledDates, disabledDaysOfWeek),
         isToday: isSameDay(date, today),
-        isSelected: isSameDay(date, selectedDate || null)
+        isSelected,
+        isInRange: inRange,
+        isRangeStart: rangeStart ? isSameDay(date, rangeStart) : false,
+        isRangeEnd: rangeEnd ? isSameDay(date, rangeEnd) : false,
       });
     }
 
     // Current month days
     for (let i = 1; i <= daysInMonth; i++) {
       const date = new Date(year, month, i);
+      const isSelected = singleDate ? isSameDay(date, singleDate) : false;
+      const inRange = rangeStart && rangeEnd ? isInDateRange(date, rangeStart, rangeEnd) : false;
       grid.push({
         date,
         isCurrentMonth: true,
         isDisabled: isDateDisabled(date, minDate, maxDate, disabledDates, disabledDaysOfWeek),
         isToday: isSameDay(date, today),
-        isSelected: isSameDay(date, selectedDate || null)
+        isSelected,
+        isInRange: inRange,
+        isRangeStart: rangeStart ? isSameDay(date, rangeStart) : false,
+        isRangeEnd: rangeEnd ? isSameDay(date, rangeEnd) : false,
       });
     }
 
@@ -93,12 +141,17 @@ export const useCalendar = ({
     const remainingSlots = totalCells - grid.length;
     for (let i = 1; i <= remainingSlots; i++) {
       const date = new Date(year, month + 1, i);
+      const isSelected = singleDate ? isSameDay(date, singleDate) : false;
+      const inRange = rangeStart && rangeEnd ? isInDateRange(date, rangeStart, rangeEnd) : false;
       grid.push({
         date,
         isCurrentMonth: false,
         isDisabled: isDateDisabled(date, minDate, maxDate, disabledDates, disabledDaysOfWeek),
         isToday: isSameDay(date, today),
-        isSelected: isSameDay(date, selectedDate || null)
+        isSelected,
+        isInRange: inRange,
+        isRangeStart: rangeStart ? isSameDay(date, rangeStart) : false,
+        isRangeEnd: rangeEnd ? isSameDay(date, rangeEnd) : false,
       });
     }
 
@@ -109,7 +162,7 @@ export const useCalendar = ({
     }
 
     return rows;
-  }, [currentMonth, selectedDate, minDate, maxDate, disabledDates, disabledDaysOfWeek, weekStartsOn]);
+  }, [currentMonth, selectedDate, minDate, maxDate, disabledDates, disabledDaysOfWeek, weekStartsOn, isInDateRange]);
 
   const yearsRange = useMemo(() => {
     const currentYear = currentMonth.getFullYear();
