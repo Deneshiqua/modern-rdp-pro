@@ -1,6 +1,6 @@
 {
   "name": "modern-rdp-pro",
-  "version": "1.4.2",
+  "version": "1.5.0",
   "description": "Modern, highly customizable, native feeling React/Next.js DateTime Picker",
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
@@ -21,6 +21,10 @@
   "scripts": {
     "build": "tsup",
     "dev": "tsup --watch",
+    "demo:dev": "npm run dev --prefix demo",
+    "demo:dev:clean": "rm -rf demo/.next && npm run dev --prefix demo",
+    "demo:build": "npm run build --prefix demo",
+    "demo:start": "npm run start --prefix demo",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "dependencies": {

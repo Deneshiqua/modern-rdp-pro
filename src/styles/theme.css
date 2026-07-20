@@ -126,7 +126,12 @@
   font-weight: 600;
 }
 
-.rdp-day[data-today="true"]:not([data-selected="true"]) {
+.rdp-day[data-selected="true"]:hover:not(:disabled) {
+  background: var(--rdp-primary-hover);
+  color: var(--rdp-selected-text);
+}
+
+.rdp-day[data-today="true"]:not([data-selected="true"]):not([data-range-start="true"]):not([data-range-end="true"]) {
   color: var(--rdp-primary-color);
   font-weight: bold;
 }
@@ -152,6 +157,12 @@
   background: var(--rdp-primary-color);
   color: var(--rdp-selected-text);
   font-weight: 600;
+}
+
+.rdp-day[data-range-start="true"]:hover:not(:disabled),
+.rdp-day[data-range-end="true"]:hover:not(:disabled) {
+  background: var(--rdp-primary-hover);
+  color: var(--rdp-selected-text);
 }
 
 .rdp-day[data-range-start="true"] {
@@ -322,6 +333,16 @@
   border-bottom-color: var(--rdp-primary-color);
 }
 
+/* Datetime range: Baslangic / Bitis alt sekmeleri */
+.rdp-tabs--sub {
+  background: var(--rdp-hover-bg);
+}
+
+.rdp-tabs--sub .rdp-tab {
+  padding: 10px;
+  font-size: 13px;
+}
+
 /* Field Styles */
 .rdp-field-container {
   display: flex;
@@ -376,6 +397,33 @@
   pointer-events: none;
   display: flex;
   align-items: center;
+}
+
+.rdp-input--clearable {
+  padding-right: 64px;
+}
+
+.rdp-input-clear {
+  position: absolute;
+  right: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--rdp-text-muted);
+  cursor: pointer;
+  z-index: 1;
+  transition: background 0.15s, color 0.15s;
+}
+
+.rdp-input-clear:hover {
+  background: var(--rdp-hover-bg);
+  color: var(--rdp-text-main);
 }
 
 .rdp-popover {
@@ -437,6 +485,18 @@
 .rdp-footer-value {
   color: var(--rdp-primary-color);
   font-weight: 600;
+  margin-right: auto;
+  font-size: 12px;
+  opacity: 0.9;
+  min-width: 0;
+}
+
+.rdp-footer-value--stacked {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  line-height: 1.35;
 }
 
 /* Action Buttons */
@@ -450,6 +510,30 @@
   background: var(--rdp-hover-bg);
 }
 
+.rdp-today-bar {
+  display: flex;
+  justify-content: center;
+  padding: 8px 16px 12px;
+}
+
+.rdp-today-btn {
+  width: 100%;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--rdp-primary-color);
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.rdp-today-btn:hover {
+  background: color-mix(in srgb, var(--rdp-primary-color) 10%, transparent);
+}
+
 .rdp-action-btn {
   padding: 6px 16px;
   border-radius: 6px;
@@ -457,6 +541,16 @@
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.rdp-action-btn--icon {
+  padding: 7px;
+  min-width: 32px;
+  min-height: 32px;
 }
 
 .rdp-action-btn-secondary {
@@ -467,6 +561,15 @@
 
 .rdp-action-btn-secondary:hover {
   background: var(--rdp-hover-bg);
+}
+
+.rdp-action-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.rdp-action-btn:disabled:hover {
+  background: transparent;
 }
 
 .rdp-action-btn-primary {
@@ -539,6 +642,63 @@
   min-height: 312px;
 }
 
+.rdp-header-spacer {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+}
+
+/* Cift ay (dual calendar) */
+.rdp-container.rdp-dual,
+.rdp-container:has(.rdp-months--dual),
+.rdp-container:has(.rdp-nested-calendar.rdp-dual) {
+  width: auto;
+  min-width: var(--rdp-width);
+}
+
+.rdp-months {
+  display: flex;
+  flex-direction: column;
+}
+
+.rdp-months--dual {
+  flex-direction: row;
+  align-items: flex-start;
+}
+
+.rdp-months--dual .rdp-month {
+  width: var(--rdp-width);
+  flex-shrink: 0;
+}
+
+.rdp-months--dual .rdp-month + .rdp-month {
+  border-left: 1px solid var(--rdp-border);
+}
+
+.rdp-months--dual .rdp-body {
+  min-height: 0;
+}
+
+.rdp-container.rdp-dual.rdp-nested-calendar,
+.rdp-container .rdp-nested-calendar.rdp-dual {
+  width: auto;
+}
+
+@media (max-width: 720px) {
+  .rdp-months--dual {
+    flex-direction: column;
+  }
+
+  .rdp-months--dual .rdp-month {
+    width: 100%;
+  }
+
+  .rdp-months--dual .rdp-month + .rdp-month {
+    border-left: none;
+    border-top: 1px solid var(--rdp-border);
+  }
+}
+
 /* Floating Label */
 .rdp-input-wrapper--floating {
   position: relative;
@@ -575,4 +735,95 @@
 
 .rdp-floating-label--focused {
   color: var(--rdp-primary-color);
+}
+
+/* Range Presets */
+.rdp-presets {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px 8px;
+  padding: 12px 16px 16px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.rdp-presets--side {
+  grid-template-columns: repeat(3, 1fr);
+  width: 320px;
+  flex-shrink: 0;
+  padding: 12px 14px;
+  border-right: 1px solid var(--rdp-border);
+  align-content: start;
+}
+
+.rdp-presets-layout {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  width: 100%;
+}
+
+.rdp-container:has(.rdp-presets-layout) {
+  width: auto;
+  min-width: var(--rdp-width);
+}
+
+.rdp-preset-btn {
+  background: transparent;
+  border: none;
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  font-family: inherit;
+  color: var(--rdp-text-muted);
+  transition: background 0.15s, color 0.15s;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rdp-preset-btn:hover {
+  background: var(--rdp-hover-bg);
+  color: var(--rdp-text-main);
+}
+
+.rdp-preset-btn[data-active="true"] {
+  background: color-mix(in srgb, var(--rdp-primary-color) 12%, transparent);
+  color: var(--rdp-primary-color);
+  font-weight: 500;
+}
+
+/* Ic ice DatePicker: dis konteyner stilini tekrarlama */
+.rdp-container .rdp-nested-calendar.rdp-container {
+  width: var(--rdp-width);
+  flex-shrink: 0;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.rdp-container .rdp-nested-calendar.rdp-dual {
+  width: auto;
+}
+
+.rdp-container .rdp-nested-calendar .rdp-body {
+  min-height: 0;
+}
+
+@media (max-width: 720px) {
+  .rdp-presets-layout {
+    flex-direction: column;
+  }
+
+  .rdp-presets--side {
+    width: 100%;
+    border-right: none;
+    border-bottom: 1px solid var(--rdp-border);
+  }
+
+  .rdp-container .rdp-nested-calendar.rdp-container {
+    width: 100%;
+  }
 }

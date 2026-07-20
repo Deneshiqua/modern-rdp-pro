@@ -13,6 +13,7 @@ import {
 } from '@floating-ui/react';
 import { DateTimePicker, DateTimePickerProps } from './DateTimePicker';
 import { formatDate, formatTime, toISOStringLocal } from '../../utils/formatters';
+import { isMultiMode, DateTimeValue } from '../../hooks/useDateTime';
 import '../../styles/theme.css';
 
 export interface DateTimeFieldProps extends DateTimePickerProps {
@@ -47,7 +48,7 @@ export const DateTimeField: React.FC<DateTimeFieldProps> = ({
   ...props
 }) => {
   const [isOpen, setIsOpen] = useState(false);
-  const [internalValue, setInternalValue] = useState<Date | [Date, Date] | null>(controlledValue || initialValue || null);
+  const [internalValue, setInternalValue] = useState<DateTimeValue>(controlledValue || initialValue || null);
 
   // Floating UI logic
   const { refs, floatingStyles, context, isPositioned } = useFloating({
@@ -75,9 +76,16 @@ export const DateTimeField: React.FC<DateTimeFieldProps> = ({
     }
   }, [controlledValue]);
 
-  const handleChange = (val: Date | [Date, Date] | null) => {
+  const [pickerNonce, setPickerNonce] = useState(0);
+  const showClearButton = !!props.showClearButton;
+
+  const handleChange = (val: DateTimeValue) => {
     setInternalValue(val);
     onChange?.(val);
+
+    // Onay butonlari yoksa ve tek degerse secince kapat
+    const usingActionButtons = props.showActionButtons ?? (closeOnSelect === false);
+    if (usingActionButtons) return;
 
     if (closeOnSelect !== false && !Array.isArray(val)) {
       if (mode === 'date') setIsOpen(false);
@@ -93,10 +101,28 @@ export const DateTimeField: React.FC<DateTimeFieldProps> = ({
     setIsOpen(false);
   };
 
+  const handleInputClear = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setInternalValue(null);
+    onChange?.(null);
+    props.onClear?.();
+    setPickerNonce((n) => n + 1);
+  };
+
   const getDisplayText = () => {
     if (!internalValue) return '';
     if (Array.isArray(internalValue)) {
-      return `${formatDate(internalValue[0], locale)} - ${formatDate(internalValue[1], locale)}`;
+      if (isMultiMode(mode)) {
+        return internalValue.map((d) => formatDate(d, locale)).join(', ');
+      }
+      if (mode === 'datetimerange' && internalValue.length === 2) {
+        return `${formatDate(internalValue[0], locale)} ${formatTime(internalValue[0], locale, props.is24Hour)} - ${formatDate(internalValue[1], locale)} ${formatTime(internalValue[1], locale, props.is24Hour)}`;
+      }
+      if (internalValue.length >= 2) {
+        return `${formatDate(internalValue[0], locale)} - ${formatDate(internalValue[1], locale)}`;
+      }
+      return internalValue.map((d) => formatDate(d, locale)).join(', ');
     }
 
     if (props.format) return props.format(internalValue);
@@ -126,6 +152,7 @@ export const DateTimeField: React.FC<DateTimeFieldProps> = ({
       {...(useFloatingUI ? getFloatingProps() : {})}
     >
       <DateTimePicker
+        key={pickerNonce}
         {...props}
         mode={mode}
         locale={locale}
@@ -159,7 +186,7 @@ export const DateTimeField: React.FC<DateTimeFieldProps> = ({
           name={name}
           type="text"
           readOnly
-          className={`rdp-input ${disabled ? 'rdp-input-disabled' : ''} ${floatingLabel ? 'rdp-input--floating' : ''}`}
+          className={`rdp-input ${disabled ? 'rdp-input-disabled' : ''} ${floatingLabel ? 'rdp-input--floating' : ''} ${showClearButton && hasValue ? 'rdp-input--clearable' : ''}`}
           placeholder={floatingLabel ? ' ' : placeholder}
           value={getDisplayText()}
           required={required}
@@ -173,7 +200,20 @@ export const DateTimeField: React.FC<DateTimeFieldProps> = ({
             {label}{required && ' *'}
           </label>
         )}
-        <div className="rdp-input-icon">
+        {showClearButton && hasValue && !disabled && (
+          <button
+            type="button"
+            className="rdp-input-clear"
+            onClick={handleInputClear}
+            aria-label={locale.startsWith('tr') ? 'Temizle' : 'Clear'}
+            title={locale.startsWith('tr') ? 'Temizle' : 'Clear'}
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M18 6L6 18M6 6l12 12" />
+            </svg>
+          </button>
+        )}
+        <div className="rdp-input-icon" aria-hidden>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <rect width="18" height="18" x="3" y="4" rx="2" ry="2" /><line x1="16" x2="16" y1="2" y2="6" /><line x1="8" x2="8" y1="2" y2="6" /><line x1="3" x2="21" y1="10" y2="10" />
           </svg>

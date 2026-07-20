@@ -38,9 +38,20 @@ https://johndoe.github.io/datetimepicker/
 GitHub Pages'deki gibi production build'i test etmek için:
 
 ```bash
+# Kok dizinden
+npm run demo:build
+npm run demo:start
+
+# veya demo klasorunden
 cd demo
-NEXT_PUBLIC_REPO_NAME=datetimepicker npm run build
+NEXT_PUBLIC_REPO_NAME=modern-rdp-pro npm run build
 npx serve out
+```
+
+Yerel gelistirme icin:
+
+```bash
+npm run demo:dev
 ```
 
 ## Not

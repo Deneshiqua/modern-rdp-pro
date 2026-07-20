@@ -82,6 +82,18 @@ export const useTime = ({
     setMode(newMode);
   }, []);
 
+  const setFromDate = useCallback(
+    (date: Date) => {
+      const next = new Date(date);
+      const stepMinute = Math.round(next.getMinutes() / minuteStep) * minuteStep;
+      next.setMinutes(Math.min(Math.max(stepMinute, 0), 59), 0, 0);
+      setInternalTime(next);
+      setIsAM(next.getHours() < 12);
+      onTimeChange?.(next);
+    },
+    [minuteStep, onTimeChange]
+  );
+
   return {
     hours: displayHours,
     minutes,
@@ -90,6 +102,7 @@ export const useTime = ({
     setHours,
     setMinutes,
     toggleAMPM,
-    switchMode
+    switchMode,
+    setFromDate,
   };
 };

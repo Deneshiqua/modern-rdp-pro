@@ -1,12 +1,27 @@
-import React, { useRef, useEffect, MouseEvent as ReactMouseEvent, TouchEvent as ReactTouchEvent, useCallback } from 'react';
-import { useTime, UseTimeProps, TimeMode } from '../../hooks/useTime';
+import React, { useRef, useCallback, MouseEvent as ReactMouseEvent, TouchEvent as ReactTouchEvent } from 'react';
+import { useTime, UseTimeProps } from '../../hooks/useTime';
 import '../../styles/theme.css';
+
+/** SSR/client hydration uyumu icin saat koordinatlarini sabit formatta yazar */
+function toClockAxisOffset(value: number): string {
+  const rounded = Math.round(value * 1000) / 1000;
+  if (rounded >= 0) return `+ ${rounded}px`;
+  return `- ${Math.abs(rounded)}px`;
+}
+
+function clockNumberTransform(x: number, y: number): string {
+  return `translate(calc(-50% ${toClockAxisOffset(x)}), calc(-50% ${toClockAxisOffset(y)}))`;
+}
 
 export interface TimePickerProps extends UseTimeProps {
   className?: string;
   theme?: 'light' | 'dark';
   locale?: string;
   showAMPM?: boolean;
+  /** Saat altinda Simdi butonu */
+  showNowButton?: boolean;
+  /** Simdi butonu metni */
+  nowLabel?: string;
 }
 
 export const TimePicker: React.FC<TimePickerProps> = ({
@@ -15,6 +30,8 @@ export const TimePicker: React.FC<TimePickerProps> = ({
   is24Hour = false,
   locale = 'en-US',
   showAMPM = true,
+  showNowButton = false,
+  nowLabel,
   ...timeProps
 }) => {
   const {
@@ -25,8 +42,11 @@ export const TimePicker: React.FC<TimePickerProps> = ({
     setHours,
     setMinutes,
     toggleAMPM,
-    switchMode
+    switchMode,
+    setFromDate,
   } = useTime({ is24Hour, ...timeProps });
+
+  const resolvedNowLabel = nowLabel || (locale.startsWith('tr') ? 'Şimdi' : 'Now');
 
   const circleRef = useRef<HTMLDivElement>(null);
 
@@ -128,7 +148,7 @@ export const TimePicker: React.FC<TimePickerProps> = ({
            const x = Math.cos(rad) * radius;
            const y = Math.sin(rad) * radius;
            nums.push(
-             <div key={`outer-${i}`} className="rdp-clock-number" style={{ transform: `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))` }}>
+             <div key={`outer-${i}`} className="rdp-clock-number" style={{ transform: clockNumberTransform(x, y) }}>
                {i.toString().padStart(2, '0')}
              </div>
            );
@@ -146,7 +166,7 @@ export const TimePicker: React.FC<TimePickerProps> = ({
                key={`inner-${i}`} 
                className="rdp-clock-number" 
                style={{ 
-                 transform: `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))`,
+                 transform: clockNumberTransform(x, y),
                  fontSize: '11px',
                  opacity: 0.8
                }}
@@ -169,7 +189,7 @@ export const TimePicker: React.FC<TimePickerProps> = ({
            const x = Math.cos(rad) * radius;
            const y = Math.sin(rad) * radius;
            nums.push(
-             <div key={i} className="rdp-clock-number" style={{ transform: `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))` }}>
+             <div key={i} className="rdp-clock-number" style={{ transform: clockNumberTransform(x, y) }}>
                {displayNum.toString().padStart(2, '0')}
              </div>
            );
@@ -251,6 +271,14 @@ export const TimePicker: React.FC<TimePickerProps> = ({
         
         {renderNumbers()}
       </div>
+
+      {showNowButton && (
+        <div className="rdp-today-bar">
+          <button type="button" className="rdp-today-btn" onClick={() => setFromDate(new Date())}>
+            {resolvedNowLabel}
+          </button>
+        </div>
+      )}
 
     </div>
   );
