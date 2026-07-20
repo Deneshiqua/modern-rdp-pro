@@ -177,6 +177,11 @@ All `DateTimePicker` props, plus `label`, `name`, `placeholder`, `required`, `di
 
 ## Changelog
 
+### 1.5.2
+
+- Fix range field popover overflow (presets + calendar clipped / off-screen)
+- Improve Floating UI flip/shift/size so the picker stays in the viewport
+
 ### 1.5.1
 
 - Live demo link updated to [Vercel](https://modern-rdp-pro.vercel.app/)

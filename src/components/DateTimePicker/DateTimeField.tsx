@@ -5,6 +5,7 @@ import {
   offset,
   flip,
   shift,
+  size,
   useInteractions,
   useClick,
   useDismiss,
@@ -50,11 +51,26 @@ export const DateTimeField: React.FC<DateTimeFieldProps> = ({
   const [isOpen, setIsOpen] = useState(false);
   const [internalValue, setInternalValue] = useState<DateTimeValue>(controlledValue || initialValue || null);
 
-  // Floating UI logic
+  // Viewport disina tasmayi onle: flip + shift + size
   const { refs, floatingStyles, context, isPositioned } = useFloating({
     open: isOpen,
     onOpenChange: setIsOpen,
-    middleware: [offset(8), flip(), shift()],
+    middleware: [
+      offset(8),
+      flip({ padding: 8 }),
+      shift({ padding: 8 }),
+      size({
+        padding: 8,
+        apply({ availableWidth, availableHeight, elements }) {
+          const maxW = Math.floor(availableWidth);
+          const maxH = Math.floor(availableHeight);
+          Object.assign(elements.floating.style, {
+            maxWidth: maxW > 0 ? `${maxW}px` : undefined,
+            maxHeight: maxH > 0 ? `${maxH}px` : undefined,
+          });
+        },
+      }),
+    ],
     whileElementsMounted: autoUpdate,
     placement: 'bottom-start',
     strategy: 'fixed',

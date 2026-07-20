@@ -428,7 +428,15 @@
 
 .rdp-popover {
   z-index: 99999;
-  width: var(--rdp-width);
+  width: max-content;
+  max-width: calc(100vw - 16px);
+  overflow-x: auto;
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
+.rdp-popover > .rdp-container {
+  max-width: 100%;
 }
 
 @keyframes rdp-fade-in {
