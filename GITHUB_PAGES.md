@@ -59,3 +59,16 @@ npm run demo:dev
 - `.github/workflows/deploy.yml` dosyası otomatik deployment için yapılandırılmıştır
 - `next.config.ts` dosyası GitHub Pages için gerekli ayarları içerir
 - `public/.nojekyll` dosyası GitHub Jekyll işlemesini devre dışı bırakır
+
+## Vercel
+
+Demo `output: 'export'` kullanır; build sonrası dosyalar `demo/out` altındadır (`public` değil).
+
+Repodaki `vercel.json` bunu ayarlar. Dashboard'da manuel kurulum:
+
+1. **Root Directory**: boş bırak (repo kökü)
+2. **Build Command**: `npm run build && npm run build --prefix demo` (veya vercel.json'a bırak)
+3. **Output Directory**: `demo/out`
+4. **Install Command**: `npm ci && npm ci --prefix demo`
+
+`NEXT_PUBLIC_REPO_NAME` tanımlama — Vercel kök URL'de çalışır; GitHub Pages `basePath` için o env gerekir.
