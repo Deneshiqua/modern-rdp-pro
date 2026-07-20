@@ -4,7 +4,7 @@ A modern, production-ready, and highly customizable DateTime Picker for React an
 
 ## Live Demo
 
-**[deneshiqua.github.io/modern-rdp-pro](https://deneshiqua.github.io/modern-rdp-pro/)**
+**[modern-rdp-pro.vercel.app](https://modern-rdp-pro.vercel.app/)**
 
 GitHub Pages setup: [GITHUB_PAGES.md](./GITHUB_PAGES.md)
 
@@ -177,6 +177,10 @@ All `DateTimePicker` props, plus `label`, `name`, `placeholder`, `required`, `di
 
 ## Changelog
 
+### 1.5.1
+
+- Live demo link updated to [Vercel](https://modern-rdp-pro.vercel.app/)
+
 ### 1.5.0
 
 - `mode="multi"` — multiple date selection (Ctrl / Cmd + click)
@@ -191,7 +195,7 @@ All `DateTimePicker` props, plus `label`, `name`, `placeholder`, `required`, `di
 
 - GitHub: [Deneshiqua/modern-rdp-pro](https://github.com/Deneshiqua/modern-rdp-pro)
 - npm: [modern-rdp-pro](https://www.npmjs.com/package/modern-rdp-pro)
-- Demo: [GitHub Pages](https://deneshiqua.github.io/modern-rdp-pro/)
+- Demo: [Vercel](https://modern-rdp-pro.vercel.app/)
 
 ## License
 
