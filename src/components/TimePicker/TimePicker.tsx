@@ -44,6 +44,9 @@ export const TimePicker: React.FC<TimePickerProps> = ({
     toggleAMPM,
     switchMode,
     setFromDate,
+    isHourSelectable,
+    isMinuteSelectable,
+    hasAllowedTime,
   } = useTime({ is24Hour, ...timeProps });
 
   const resolvedNowLabel = nowLabel || (locale.startsWith('tr') ? 'Şimdi' : 'Now');
@@ -87,12 +90,12 @@ export const TimePicker: React.FC<TimePickerProps> = ({
       if (is24Hour) {
         // threshold 75px for 220px/110px radius clock
         if (dist < 75) {
-          // Inner ring: 13-00
+          // Ic halka: 1-12
+          // selectedHour 1-12 olarak kalir
+        } else {
+          // Dis halka: 13-24 (tepe 24 -> 0)
           if (selectedHour === 12) selectedHour = 0;
           else selectedHour += 12;
-        } else {
-          // Outer ring: 1-12
-          // selectedHour remains 1-12
         }
       }
       
@@ -140,40 +143,49 @@ export const TimePicker: React.FC<TimePickerProps> = ({
       const nums = [];
       
       if (mode === 'hours' && is24Hour) {
-        // Outer ring: 1-12 (Radius 90)
+        // Dis halka: 13-24 (tepe 24) — Radius 90
         for (let i = 1; i <= 12; i++) {
-           const angle = i * 30;
-           const rad = (angle - 90) * (Math.PI / 180);
-           const radius = 90;
-           const x = Math.cos(rad) * radius;
-           const y = Math.sin(rad) * radius;
-           nums.push(
-             <div key={`outer-${i}`} className="rdp-clock-number" style={{ transform: clockNumberTransform(x, y) }}>
-               {i.toString().padStart(2, '0')}
-             </div>
-           );
+          const angle = i * 30;
+          const rad = (angle - 90) * (Math.PI / 180);
+          const radius = 90;
+          const x = Math.cos(rad) * radius;
+          const y = Math.sin(rad) * radius;
+          const hour24 = i === 12 ? 0 : i + 12;
+          const outerLabel = i === 12 ? 24 : i + 12;
+          const disabled = !isHourSelectable(hour24);
+          nums.push(
+            <div
+              key={`outer-${i}`}
+              className="rdp-clock-number"
+              data-disabled={disabled}
+              style={{ transform: clockNumberTransform(x, y) }}
+            >
+              {outerLabel.toString().padStart(2, '0')}
+            </div>
+          );
         }
-        // Inner ring: 13-00 (Radius 60)
-        for (let i = 13; i <= 24; i++) {
-           const displayHour = i === 24 ? 0 : i;
-           const angle = (i - 12) * 30;
-           const rad = (angle - 90) * (Math.PI / 180);
-           const radius = 60;
-           const x = Math.cos(rad) * radius;
-           const y = Math.sin(rad) * radius;
-           nums.push(
-             <div 
-               key={`inner-${i}`} 
-               className="rdp-clock-number" 
-               style={{ 
-                 transform: clockNumberTransform(x, y),
-                 fontSize: '11px',
-                 opacity: 0.8
-               }}
-             >
-               {displayHour.toString().padStart(2, '0')}
-             </div>
-           );
+        // Ic halka: 1-12 (tepe 12) — Radius 60
+        for (let i = 1; i <= 12; i++) {
+          const angle = i * 30;
+          const rad = (angle - 90) * (Math.PI / 180);
+          const radius = 60;
+          const x = Math.cos(rad) * radius;
+          const y = Math.sin(rad) * radius;
+          const disabled = !isHourSelectable(i);
+          nums.push(
+            <div
+              key={`inner-${i}`}
+              className="rdp-clock-number"
+              data-disabled={disabled}
+              style={{
+                transform: clockNumberTransform(x, y),
+                fontSize: '11px',
+                opacity: 0.8,
+              }}
+            >
+              {i.toString().padStart(2, '0')}
+            </div>
+          );
         }
       } else {
         // Default 12 steps (hours or minutes)
@@ -188,8 +200,23 @@ export const TimePicker: React.FC<TimePickerProps> = ({
            const radius = 90;
            const x = Math.cos(rad) * radius;
            const y = Math.sin(rad) * radius;
+          const hour24 = !is24Hour
+            ? (() => {
+                if (displayNum === 12) return isAM ? 0 : 12;
+                return isAM ? displayNum : displayNum + 12;
+              })()
+            : displayNum % 24;
+          const disabled = mode === 'hours'
+            ? !isHourSelectable(hour24)
+            : !isMinuteSelectable(displayNum);
+
            nums.push(
-             <div key={i} className="rdp-clock-number" style={{ transform: clockNumberTransform(x, y) }}>
+            <div
+              key={i}
+              className="rdp-clock-number"
+              data-disabled={disabled}
+              style={{ transform: clockNumberTransform(x, y) }}
+            >
                {displayNum.toString().padStart(2, '0')}
              </div>
            );
@@ -203,7 +230,8 @@ export const TimePicker: React.FC<TimePickerProps> = ({
   let handHeight = 90;
   if (mode === 'hours') {
      handAngle = (hours % 12) * 30;
-     if (is24Hour && (hours === 0 || hours > 12)) {
+     // 24 saat: 1-12 ic halka (kisa), 13-23 ve 00 dis halka (uzun)
+     if (is24Hour && hours >= 1 && hours <= 12) {
         handHeight = 60;
      }
   } else {
@@ -236,12 +264,14 @@ export const TimePicker: React.FC<TimePickerProps> = ({
               type="button"
               className="rdp-ampm-btn" 
               data-active={isAM}
+              disabled={!hasAllowedTime}
               onClick={() => toggleAMPM(true)}
             >AM</button>
             <button 
               type="button"
               className="rdp-ampm-btn" 
               data-active={!isAM}
+              disabled={!hasAllowedTime}
               onClick={() => toggleAMPM(false)}
             >PM</button>
           </div>
@@ -264,7 +294,10 @@ export const TimePicker: React.FC<TimePickerProps> = ({
              transform: `rotate(${handAngle}deg)` 
           }}
         >
-          <div className="rdp-clock-hand-dot">
+          <div
+            className="rdp-clock-hand-dot"
+            style={{ transform: `rotate(${-handAngle}deg)` }}
+          >
              {mode === 'hours' ? hours.toString().padStart(2, '0') : minutes.toString().padStart(2, '0')}
           </div>
         </div>
@@ -274,7 +307,12 @@ export const TimePicker: React.FC<TimePickerProps> = ({
 
       {showNowButton && (
         <div className="rdp-today-bar">
-          <button type="button" className="rdp-today-btn" onClick={() => setFromDate(new Date())}>
+          <button
+            type="button"
+            className="rdp-today-btn"
+            disabled={!hasAllowedTime}
+            onClick={() => setFromDate(new Date())}
+          >
             {resolvedNowLabel}
           </button>
         </div>

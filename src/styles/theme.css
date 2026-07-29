@@ -310,6 +310,11 @@
   transition: color 0.2s;
 }
 
+.rdp-clock-number[data-disabled="true"] {
+  color: var(--rdp-disabled-text);
+  opacity: 0.5;
+}
+
 /* Tabs */
 .rdp-tabs {
   display: flex;

@@ -46,6 +46,12 @@ const UI = {
     is24Hour: '24 saat',
     weekStartsOn: 'Hafta başlangıcı',
     minuteStep: 'Dakika adımı',
+    minTime: 'Min. saat',
+    maxTime: 'Maks. saat',
+    disabledHour: 'Kapali saat',
+    addDisabledHour: 'Saat ekle',
+    disabledTime: 'Kapali saat-dakika',
+    addDisabledTime: 'Zaman ekle',
     defaultPreset: 'Varsayılan aralık',
     monday: 'Pazartesi',
     sunday: 'Pazar',
@@ -99,6 +105,12 @@ const UI = {
     is24Hour: '24-hour',
     weekStartsOn: 'Week starts on',
     minuteStep: 'Minute step',
+    minTime: 'Min time',
+    maxTime: 'Max time',
+    disabledHour: 'Blocked hour',
+    addDisabledHour: 'Add hour',
+    disabledTime: 'Blocked time',
+    addDisabledTime: 'Add time',
     defaultPreset: 'Default range',
     monday: 'Monday',
     sunday: 'Sunday',
@@ -136,6 +148,8 @@ interface PlaygroundConfig {
   showAMPM: boolean;
   is24Hour: boolean;
   minuteStep: number;
+  minTime: string;
+  maxTime: string;
   weekStartsOn: 0 | 1;
   closeOnSelect: boolean;
   label: string;
@@ -148,6 +162,10 @@ interface PlaygroundConfig {
   disabledSaturday: boolean;
   /** YYYY-MM-DD listesi — disabledDates */
   disabledDates: string[];
+  /** 0-23 listesi — disabledHours */
+  disabledHours: number[];
+  /** HH:mm listesi — disabledTimes */
+  disabledTimes: string[];
   useCustomStyles: boolean;
   primaryColor: string;
   borderRadius: string;
@@ -172,6 +190,8 @@ const DEFAULT_CONFIG: PlaygroundConfig = {
   showAMPM: true,
   is24Hour: false,
   minuteStep: 1,
+  minTime: '',
+  maxTime: '',
   weekStartsOn: 1,
   closeOnSelect: false,
   label: 'Tarih',
@@ -183,6 +203,8 @@ const DEFAULT_CONFIG: PlaygroundConfig = {
   disabledSunday: false,
   disabledSaturday: false,
   disabledDates: [],
+  disabledHours: [],
+  disabledTimes: [],
   useCustomStyles: false,
   primaryColor: '#007aff',
   borderRadius: '12px',
@@ -263,12 +285,38 @@ function parseDateInput(value: string): Date | undefined {
   return Number.isNaN(d.getTime()) ? undefined : d;
 }
 
+function parseTimeInput(value: string): Date | undefined {
+  if (!value) return undefined;
+  const [h, m] = value.split(':').map(Number);
+  if (
+    Number.isNaN(h)
+    || Number.isNaN(m)
+    || h < 0
+    || h > 23
+    || m < 0
+    || m > 59
+  ) {
+    return undefined;
+  }
+  const d = new Date();
+  d.setHours(h, m, 0, 0);
+  return d;
+}
+
 function parseDisabledDates(isoDates: string[]): Date[] | undefined {
   if (isoDates.length === 0) return undefined;
   const dates = isoDates
     .map((iso) => parseDateInput(iso))
     .filter((d): d is Date => !!d);
   return dates.length > 0 ? dates : undefined;
+}
+
+function parseDisabledTimes(timeValues: string[]): Date[] | undefined {
+  if (timeValues.length === 0) return undefined;
+  const times = timeValues
+    .map((value) => parseTimeInput(value))
+    .filter((d): d is Date => !!d);
+  return times.length > 0 ? times : undefined;
 }
 
 function buildDisabledDays(config: PlaygroundConfig): number[] | undefined {
@@ -354,6 +402,15 @@ function buildCodeSnippet(config: PlaygroundConfig): string {
     if (!config.is24Hour && !config.showAMPM) lines.push('  showAMPM={false}');
     if (config.is24Hour) lines.push('  is24Hour');
     if (config.minuteStep !== 1) lines.push(`  minuteStep={${config.minuteStep}}`);
+    if (config.minTime) lines.push(`  minTime={new Date('1970-01-01T${config.minTime}:00')}`);
+    if (config.maxTime) lines.push(`  maxTime={new Date('1970-01-01T${config.maxTime}:00')}`);
+    if (config.disabledHours.length > 0) {
+      lines.push(`  disabledHours={[${config.disabledHours.join(', ')}]}`);
+    }
+    if (config.disabledTimes.length > 0) {
+      const list = config.disabledTimes.map((t) => `new Date('1970-01-01T${t}:00')`).join(', ');
+      lines.push(`  disabledTimes={[${list}]}`);
+    }
   }
   if (config.weekStartsOn === 0) lines.push('  weekStartsOn={0}');
 
@@ -521,6 +578,8 @@ export function Playground({ locale }: { locale: Locale }) {
   const [showCode, setShowCode] = useState(false);
   const [inlinePickerNonce, setInlinePickerNonce] = useState(0);
   const [disabledDateDraft, setDisabledDateDraft] = useState('');
+  const [disabledHourDraft, setDisabledHourDraft] = useState('');
+  const [disabledTimeDraft, setDisabledTimeDraft] = useState('');
 
   const patch = (partial: Partial<PlaygroundConfig>) => {
     setConfig((prev) => ({ ...prev, ...partial }));
@@ -538,6 +597,36 @@ export function Playground({ locale }: { locale: Locale }) {
 
   const removeDisabledDate = (iso: string) => {
     patch({ disabledDates: config.disabledDates.filter((d) => d !== iso) });
+  };
+
+  const addDisabledHour = () => {
+    if (disabledHourDraft === '') return;
+    const hour = Number(disabledHourDraft);
+    if (Number.isNaN(hour) || hour < 0 || hour > 23) return;
+    if (config.disabledHours.includes(hour)) {
+      setDisabledHourDraft('');
+      return;
+    }
+    patch({ disabledHours: [...config.disabledHours, hour].sort((a, b) => a - b) });
+    setDisabledHourDraft('');
+  };
+
+  const removeDisabledHour = (hour: number) => {
+    patch({ disabledHours: config.disabledHours.filter((h) => h !== hour) });
+  };
+
+  const addDisabledTime = () => {
+    if (!disabledTimeDraft) return;
+    if (config.disabledTimes.includes(disabledTimeDraft)) {
+      setDisabledTimeDraft('');
+      return;
+    }
+    patch({ disabledTimes: [...config.disabledTimes, disabledTimeDraft].sort() });
+    setDisabledTimeDraft('');
+  };
+
+  const removeDisabledTime = (time: string) => {
+    patch({ disabledTimes: config.disabledTimes.filter((t) => t !== time) });
   };
 
   // Ust bardaki picker dili ile senkronize et
@@ -604,11 +693,15 @@ export function Playground({ locale }: { locale: Locale }) {
     showAMPM: config.is24Hour ? false : config.showAMPM,
     is24Hour: config.is24Hour,
     minuteStep: config.minuteStep,
+    minTime: parseTimeInput(config.minTime),
+    maxTime: parseTimeInput(config.maxTime),
     weekStartsOn: config.weekStartsOn,
     minDate: parseDateInput(config.minDate),
     maxDate: parseDateInput(config.maxDate),
     disabledDaysOfWeek: buildDisabledDays(config),
     disabledDates: parseDisabledDates(config.disabledDates),
+    disabledHours: config.disabledHours.length > 0 ? config.disabledHours : undefined,
+    disabledTimes: parseDisabledTimes(config.disabledTimes),
     customStyles: config.useCustomStyles
       ? { primaryColor: config.primaryColor, borderRadius: config.borderRadius }
       : undefined,
@@ -649,6 +742,8 @@ export function Playground({ locale }: { locale: Locale }) {
                   });
                   setValue(null);
                   setDisabledDateDraft('');
+                  setDisabledHourDraft('');
+                  setDisabledTimeDraft('');
                 }}
               >
                 {L.reset}
@@ -979,6 +1074,26 @@ export function Playground({ locale }: { locale: Locale }) {
                   </select>
                 </label>
               )}
+              {showTimeOptions && (
+                <label className="pg-inline-select" title="minTime">
+                  <span>{L.minTime}</span>
+                  <input
+                    type="time"
+                    value={config.minTime}
+                    onChange={(e) => patch({ minTime: e.target.value })}
+                  />
+                </label>
+              )}
+              {showTimeOptions && (
+                <label className="pg-inline-select" title="maxTime">
+                  <span>{L.maxTime}</span>
+                  <input
+                    type="time"
+                    value={config.maxTime}
+                    onChange={(e) => patch({ maxTime: e.target.value })}
+                  />
+                </label>
+              )}
               {isRangeLike(config.mode) && config.showPresets && (
                 <label className="pg-inline-select" title="defaultPreset">
                   <span>{L.defaultPreset}</span>
@@ -1079,6 +1194,85 @@ export function Playground({ locale }: { locale: Locale }) {
                     </button>
                   );
                 })}
+              </div>
+            </div>
+          )}
+
+          {showTimeOptions && (
+            <div className="pg-preview-toolbar pg-preview-toolbar--limits" role="toolbar" aria-label={L.limits}>
+              <div className="pg-behavior-row pg-behavior-row--dates">
+                <label className="pg-inline-select" title="disabledHours">
+                  <span>{L.disabledHour}</span>
+                  <select
+                    value={disabledHourDraft}
+                    onChange={(e) => setDisabledHourDraft(e.target.value)}
+                  >
+                    <option value="">--</option>
+                    {Array.from({ length: 24 }, (_, h) => (
+                      <option key={h} value={h}>
+                        {h.toString().padStart(2, '0')}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <button
+                  type="button"
+                  className="pg-add-date-btn"
+                  onClick={addDisabledHour}
+                  disabled={disabledHourDraft === ''}
+                  title="disabledHours"
+                >
+                  {L.addDisabledHour}
+                </button>
+                {config.disabledHours.map((hour) => (
+                  <button
+                    key={hour}
+                    type="button"
+                    className="pg-chip pg-chip--tag active"
+                    title={locale === 'tr-TR' ? `${hour} — kaldir` : `${hour} — remove`}
+                    onClick={() => removeDisabledHour(hour)}
+                  >
+                    {hour.toString().padStart(2, '0')}
+                    <span className="pg-chip-remove" aria-hidden>×</span>
+                  </button>
+                ))}
+              </div>
+              <div className="pg-behavior-row pg-behavior-row--dates">
+                <label className="pg-inline-select" title="disabledTimes">
+                  <span>{L.disabledTime}</span>
+                  <input
+                    type="time"
+                    value={disabledTimeDraft}
+                    onChange={(e) => setDisabledTimeDraft(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        addDisabledTime();
+                      }
+                    }}
+                  />
+                </label>
+                <button
+                  type="button"
+                  className="pg-add-date-btn"
+                  onClick={addDisabledTime}
+                  disabled={!disabledTimeDraft}
+                  title="disabledTimes"
+                >
+                  {L.addDisabledTime}
+                </button>
+                {config.disabledTimes.map((time) => (
+                  <button
+                    key={time}
+                    type="button"
+                    className="pg-chip pg-chip--tag active"
+                    title={locale === 'tr-TR' ? `${time} — kaldir` : `${time} — remove`}
+                    onClick={() => removeDisabledTime(time)}
+                  >
+                    {time}
+                    <span className="pg-chip-remove" aria-hidden>×</span>
+                  </button>
+                ))}
               </div>
             </div>
           )}
